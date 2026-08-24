@@ -49,13 +49,38 @@ export function QuoteForm() {
         throw new Error(data.error || "No se pudo enviar la cotización.");
       }
 
+      const projectLabel = form.projectType === "hogar" ? "residencial" : "industrial";
+      const preview = estimateQuote(form.monthlyBill, form.projectType);
+
+      await fetch(`https://formsubmit.co/ajax/${COMPANY.email}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `Nueva cotización WIQUIA — ${form.name}`,
+          _template: "table",
+          _captcha: "false",
+          Nombre: form.name,
+          Telefono: form.phone,
+          Ciudad: form.city,
+          Tipo: projectLabel,
+          "Factura mensual": formatCOP(form.monthlyBill),
+          "Ahorro mensual estimado": formatCOP(preview.monthlySavings),
+          "Sistema estimado": `${preview.kWp.toFixed(1)} kWp · ${preview.panels} paneles`,
+          Inversion: formatCOP(preview.investment),
+          Retorno: `${preview.paybackYears.toFixed(1)} años`,
+        }),
+      }).catch(() => undefined);
+
       setStatus("ok");
       setMessage(
         "Recibimos tu solicitud. Un ingeniero WIQUIA analizará tu caso y te contactará.",
       );
 
       const text = encodeURIComponent(
-        `Hola WIQUIA, soy ${form.name}. Quiero cotizar un proyecto ${form.projectType} en ${form.city}. Hoy pago ${formatCOP(form.monthlyBill)} al mes en energía. Tel: ${form.phone}`,
+        `Hola WIQUIA, soy ${form.name}. Quiero cotizar un proyecto ${projectLabel} en ${form.city}. Hoy pago ${formatCOP(form.monthlyBill)} al mes en energía. Tel: ${form.phone}`,
       );
       window.open(`https://wa.me/${COMPANY.whatsapp}?text=${text}`, "_blank");
     } catch {
@@ -109,7 +134,7 @@ export function QuoteForm() {
                 id="phone"
                 label="WhatsApp / Teléfono"
                 type="tel"
-                placeholder="+57 300 000 0000"
+                placeholder="300 123 4567"
                 value={form.phone}
                 onChange={(value) => update("phone", value)}
               />
@@ -180,6 +205,10 @@ export function QuoteForm() {
                 {message}
               </p>
             ) : null}
+
+            <p className="text-center text-xs text-on-surface-variant">
+              La solicitud llega al WhatsApp {COMPANY.phone} y a {COMPANY.email}.
+            </p>
           </form>
         </div>
       </div>

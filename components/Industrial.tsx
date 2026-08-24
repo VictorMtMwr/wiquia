@@ -11,7 +11,7 @@ export function Industrial() {
             <div className="soft-shadow relative aspect-[4/3] overflow-hidden rounded-2xl md:aspect-auto md:h-[600px]">
               <Image
                 src={IMAGES.industry}
-                alt="Arreglo de paneles solares sobre cubierta industrial"
+                alt="Cubierta industrial con instalación masiva de paneles solares"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
